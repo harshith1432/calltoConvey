@@ -1,56 +1,45 @@
-# ConnectFlow
+# ConnectFlow - Backend (Flask API)
 
-ConnectFlow is an Enterprise SaaS platform featuring a dynamic CRM dashboard built with a decoupled architecture. The platform consists of a **Next.js frontend** for lightning-fast user interactions and a **Flask backend** for robust API services, both fully integrated with **Supabase PostgreSQL**.
+Dedicated Python/Flask API service for ConnectFlow, configured for deployment on **Render**.
 
-## 🏗 Architecture
+## 🏗 Architecture & Flow
 
-- **Frontend (Next.js)**: Modern React framework using the App Router, Tailwind CSS for premium styling, and Lucide-React for iconography. Deployed on **Vercel**.
-- **Backend (Flask)**: Python API monolith undergoing refactoring into an enterprise-grade Service/Repository pattern. Handles core business logic, third-party integrations (Twilio, Hooman Labs, Razorpay), and deployed on **Render**.
-- **Database (Supabase)**: Remote PostgreSQL database handling authentication, storage, and dynamic records.
+- **Hosting Platform**: Render (Web Service)
+- **Framework**: Python 3.11 + Flask + SQLAlchemy + Gunicorn
+- **Frontend App**: Deployed separately on **Vercel**
+- **CORS & Proxying**: Supports cross-origin requests and credentials from Vercel deployments (`https://*.vercel.app` and custom frontend domains) via `Flask-Cors`.
 
-## 🚀 Getting Started
-
-### 1. Local Development (Backend)
-The backend is built with Python and Flask.
+## 🚀 Local Development
 
 ```bash
-# Install dependencies
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# Start the Flask development server
-flask run
+# 2. Run Flask dev server
+python run.py
 ```
 
-### 2. Local Development (Frontend)
-The frontend is a Next.js application located in the `/frontend` directory.
+The server will start on `http://localhost:5000`.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open `http://localhost:3000` in your browser to view the CRM dashboard.
+## 🔒 Environment Variables for Render
 
-### 3. Data Migration
-To migrate legacy SQLite data (`instance/dev.db`) into the new Supabase PostgreSQL production database, run the automated migration script:
+Set these in your **Render Service Settings > Environment Variables**:
 
-```bash
-python scripts/migrate_sqlite_to_supabase.py
-```
-*Ensure you have configured `DATABASE_URL` in your `.env` file to point to your Supabase instance.*
+| Variable | Description |
+|---|---|
+| `FLASK_ENV` | `production` |
+| `SECRET_KEY` | Long random secret string |
+| `DATABASE_URL` | PostgreSQL / Supabase connection URI |
+| `FRONTEND_URL` | Vercel deployment URL (e.g. `https://connectflow.vercel.app`) |
+| `CORS_ORIGINS` | Comma-separated allowed origins (e.g. `https://connectflow.vercel.app,https://*.vercel.app`) |
+| `BASE_URL` | Render public backend URL (e.g. `https://calltoconvey.onrender.com`) |
+| `PUBLIC_BASE_URL` | Same as `BASE_URL` |
+| `TWILIO_*` / `RAZORPAY_*` / `HOOMAN_*` | Third-party service credentials (see `.env.example`) |
 
-## 🔒 Environment Variables
+## 🚢 Deploying to Render
 
-### Frontend (`frontend/.env.local`)
-- `NEXT_PUBLIC_SUPABASE_URL`: Your Supabase Project URL.
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Your Supabase Publishable Key.
-
-### Backend (`.env`)
-- `DATABASE_URL`: Connection string for Supabase PostgreSQL.
-- `FLASK_ENV`: Set to `development` or `production`.
-- *Refer to `.env.example` for the full list of third-party API keys (Twilio, Razorpay, Exotel).*
-
-## 🚢 Deployment
-
-- **Vercel**: The frontend is optimized for zero-config deployment on Vercel. Select `frontend` as your Root Directory during setup. The included `vercel.json` automatically proxies API requests to prevent CORS errors.
-- **Render**: The backend is configured for deployment as a Web Service on Render via the included `render.yaml` configuration file.
+1. Push this `custemer care` repository to GitHub.
+2. In Render, select **New Web Service** (or use Blueprint with `render.yaml`).
+3. Build Command: `pip install -r requirements.txt`
+4. Start Command: `gunicorn -c gunicorn.conf.py 'app:create_app()'`
+5. Add the required Environment Variables.

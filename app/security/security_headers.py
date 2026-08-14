@@ -28,17 +28,20 @@ def init_security_headers(app):
         # 5. Content Security Policy (CSP)
         # Allows styles and images from self, fonts from fonts.gstatic.com/fonts.googleapis.com,
         # CDNs for icons, and prevents flash, object and frame embedding.
+        frontend_url = app.config.get("FRONTEND_URL", "")
+        extra_connect = f" {frontend_url}" if frontend_url else ""
         csp_directives = [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://checkout.razorpay.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
             "img-src 'self' data: https: blob:",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
-            "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
+            "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.vercel.app",
             "object-src 'none'",
-            "connect-src 'self' https://api.twilio.com https://api.razorpay.com",
+            f"connect-src 'self' https://api.twilio.com https://api.razorpay.com https://*.vercel.app{extra_connect}",
         ]
         response.headers["Content-Security-Policy"] = "; ".join(csp_directives)
+
 
         # 6. Secure Caching for sensitive pages
         # Prevent caching for authenticated routes / dynamic endpoints

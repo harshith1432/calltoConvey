@@ -43,7 +43,7 @@ class ActiveSession(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_type = db.Column(db.String(50), nullable=False)
     user_id = db.Column(db.Integer, nullable=False)
-    session_token = db.Column(db.String(255), unique=True, nullable=False)
+    session_token = db.Column(db.String(255), unique=True, nullable=False, index=True)
     ip_address = db.Column(db.String(100), nullable=True)
     user_agent = db.Column(db.String(500), nullable=True)
     browser = db.Column(db.String(100), nullable=True)
@@ -51,6 +51,10 @@ class ActiveSession(db.Model):
     os = db.Column(db.String(100), nullable=True)
     last_activity = db.Column(db.DateTime, default=datetime.utcnow)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.Index("idx_active_sessions_user", "user_id", "user_type"),
+    )
 
 
 class SecurityAuditLog(db.Model):
@@ -68,6 +72,10 @@ class SecurityAuditLog(db.Model):
     )  # 'low', 'medium', 'high', 'critical'
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    __table_args__ = (
+        db.Index("idx_security_audit_action_ip", "action", "ip_address", "created_at"),
+    )
+
 
 class SuspiciousActivity(db.Model):
     __tablename__ = "suspicious_activities"
@@ -82,3 +90,8 @@ class SuspiciousActivity(db.Model):
     details = db.Column(db.Text, nullable=True)
     resolved = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.Index("idx_suspicious_ip_type", "ip_address", "activity_type", "created_at"),
+    )
+

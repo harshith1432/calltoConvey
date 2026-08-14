@@ -16,3 +16,7 @@ static/uploads/
 *.sqlite3
 instance/
 logs/
+frontend/
+.vercel
+node_modules/
+.next/

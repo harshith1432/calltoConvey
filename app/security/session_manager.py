@@ -158,9 +158,15 @@ class SessionManager:
             login_endpoint = SessionManager._get_login_endpoint(request.path)
             return redirect(url_for(login_endpoint, next=request.url))
  
-        # Update last activity
-        active_sess.last_activity = now
-        db.session.commit()
+        # Attach active session to flask.g so downstream checks don't re-query the database
+        from flask import g
+        g._active_session = active_sess
+
+        # Throttle last activity update: only commit to remote DB if > 60 seconds elapsed
+        if (now - active_sess.last_activity) > timedelta(seconds=60):
+            active_sess.last_activity = now
+            db.session.commit()
+
 
     @staticmethod
     def terminate_session(token):

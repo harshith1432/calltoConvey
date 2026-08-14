@@ -14,6 +14,9 @@ class BaseConfig:
     # Core Application
     BASE_URL = os.environ.get("BASE_URL", "http://localhost:5000")
     PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", BASE_URL)
+    FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+    _cors_raw = os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,https://*.vercel.app")
+    CORS_ORIGINS = [origin.strip() for origin in _cors_raw.split(",") if origin.strip()]
     
     # Session / Security
     _env_secure = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
@@ -90,12 +93,22 @@ class DevelopmentConfig(BaseConfig):
     HCAPTCHA_SITEKEY = "10000000-ffff-ffff-ffff-000000000001"
     HCAPTCHA_SECRET = "0x0000000000000000000000000000000000000000"
     
+    _db_url = os.environ.get("DATABASE_URL", "sqlite:///instance/dev.db")
+    _is_postgres = "postgres" in _db_url
+
     SQLALCHEMY_DATABASE_URI = BaseConfig._parse_db_url(
-        os.environ.get("DATABASE_URL", "sqlite:///instance/dev.db"), 
-        is_local=True
+        _db_url, 
+        is_local=not _is_postgres
     )
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
-    SQLALCHEMY_ECHO = True
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+        "pool_size": 10 if _is_postgres else 5,
+        "max_overflow": 20 if _is_postgres else 10,
+        "pool_timeout": 15,
+    }
+    SQLALCHEMY_ECHO = False
+
 
 class TestingConfig(BaseConfig):
     """Testing configuration."""

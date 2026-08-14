@@ -18,3 +18,4 @@ pyotp
 Flask-Limiter
 razorpay
 pytz
+Flask-Cors

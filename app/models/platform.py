@@ -88,14 +88,29 @@ class PlatformSecurity(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     default_admin_enabled = db.Column(db.Boolean, default=True)
 
-    @staticmethod
-    def get_settings():
-        settings = PlatformSecurity.query.first()
+    _cached_settings = None
+    _cache_time = 0
+
+    @classmethod
+    def get_settings(cls):
+        import time
+        now = time.time()
+        if cls._cached_settings and (now - cls._cache_time) < 300:
+            return cls._cached_settings
+
+        settings = cls.query.first()
         if not settings:
-            settings = PlatformSecurity(default_admin_enabled=True)
+            settings = cls(default_admin_enabled=True)
             db.session.add(settings)
             db.session.commit()
+        cls._cached_settings = settings
+        cls._cache_time = now
         return settings
+
+    @classmethod
+    def invalidate_cache(cls):
+        cls._cached_settings = None
+        cls._cache_time = 0
 
 
 class PaymentGateway(db.Model):
@@ -143,13 +158,28 @@ class PlatformBranding(db.Model):
     dpo_email = db.Column(db.String(255), default="dpo@calltoconvey.io")
     contact_phone = db.Column(db.String(100), default="+91 80889 15514")
 
+    _cached_branding = None
+    _cache_time = 0
 
-    @staticmethod
-    def get_settings():
-        settings = PlatformBranding.query.first()
+    @classmethod
+    def get_settings(cls):
+        import time
+        now = time.time()
+        if cls._cached_branding and (now - cls._cache_time) < 300:
+            return cls._cached_branding
+
+        settings = cls.query.first()
         if not settings:
-            settings = PlatformBranding()
+            settings = cls()
             db.session.add(settings)
             db.session.commit()
+        cls._cached_branding = settings
+        cls._cache_time = now
         return settings
+
+    @classmethod
+    def invalidate_cache(cls):
+        cls._cached_branding = None
+        cls._cache_time = 0
+
 

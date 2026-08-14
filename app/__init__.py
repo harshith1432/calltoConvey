@@ -35,7 +35,8 @@ from sqlalchemy import text
 from datetime import datetime
 
 from app.config import config
-from app.extensions import db, migrate, login_manager, csrf
+from app.extensions import db, migrate, login_manager, csrf, cors
+
 
 
 def create_app():
@@ -123,12 +124,18 @@ def create_app():
 
         return response
 
-    # Initialize DB, Migrate and Login
+    # Initialize DB, Migrate, CORS and Login
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
+    cors.init_app(
+        app,
+        resources={r"/*": {"origins": app.config.get("CORS_ORIGINS", "*")}},
+        supports_credentials=True,
+    )
     login_manager.init_app(app)
     login_manager.login_view = "main.index"
+
 
     @login_manager.unauthorized_handler
     def unauthorized():
@@ -573,16 +580,21 @@ def create_app():
 
         try:
             db.session.execute(text("SELECT 1"))
-        except Exception as e:
-            raise RuntimeError(f"Unable to connect to the database: {e}")
+            if "sqlite" in app.config.get("SQLALCHEMY_DATABASE_URI", ""):
+                db.create_all()
+            default_email = app.config.get("DEFAULT_ADMIN_EMAIL")
+            if default_email:
+                admin = PlatformAdmin.query.filter_by(email=default_email).first()
+                if not admin:
+                    admin = PlatformAdmin.create_default()
+                    db.session.add(admin)
+                    db.session.commit()
+        except Exception:
+            try:
+                db.create_all()
+            except Exception:
+                pass
 
-        # Create tables if they do not exist (for development)
-        db.create_all()
-        admin = PlatformAdmin.query.filter_by(email=app.config.get("DEFAULT_ADMIN_EMAIL")).first()
-        if not admin:
-            admin = PlatformAdmin.create_default()
-            db.session.add(admin)
-            db.session.commit()
 
 
     @app.context_processor
