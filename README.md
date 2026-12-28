@@ -1,5 +1,7 @@
 # ConnectFlow - Backend (Flask API)
 
+[![CI](https://github.com/harshith1432/calltoConvey/actions/workflows/ci.yml/badge.svg)](https://github.com/harshith1432/calltoConvey/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+
 Dedicated Python/Flask API service for ConnectFlow, configured for deployment on **Render**.
 
 ## 🏗 Architecture & Flow
